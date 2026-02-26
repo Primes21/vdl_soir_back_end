@@ -1,0 +1,46 @@
+import { DateTime } from 'luxon'
+import { BaseModel, column, manyToMany, hasMany } from '@adonisjs/lucid/orm'
+import { hasOne } from '@adonisjs/lucid/orm'
+import type { HasOne } from '@adonisjs/lucid/types/relations'
+import Role from '#models/role'
+import type { ManyToMany } from '@adonisjs/lucid/types/relations'
+import Module from '#models/module'
+import type { HasMany } from '@adonisjs/lucid/types/relations'
+import Actualite from '#models/actualite'
+import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
+import hash from '@adonisjs/core/services/hash'
+import { compose } from '@adonisjs/core/helpers'
+
+const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
+  uids: ['email'],
+  passwordColumnName: 'password',
+})
+
+export default class User extends compose(BaseModel, AuthFinder) {
+  @column({ isPrimary: true })
+  declare id: number
+
+  @column()
+  declare name: string
+
+  @column()
+  declare email: string
+
+  @column({ serializeAs: null })
+  declare password: string
+
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+
+    @hasOne(() => Role)
+  declare role: HasOne<typeof Role>
+
+   @hasMany(() => Actualite)
+  declare actualites: HasMany<typeof Actualite>
+
+   @manyToMany(() => Module, { pivotTable: 'users_modules' })
+  declare modules: ManyToMany<typeof Module>
+}
